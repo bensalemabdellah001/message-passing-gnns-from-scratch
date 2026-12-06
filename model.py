@@ -140,8 +140,16 @@ def scatter_sum_to_nodes(edge_features, dst, num_nodes):
     out.index_add_(0, dst, edge_features)
     return out
 
-# Step 7 - scatter_mean_to_nodes (not yet solved)
-# TODO: implement
+# Step 7 - scatter_mean_to_nodes
+def scatter_mean_to_nodes(edge_features, dst, num_nodes):
+    # TODO: Scatter-mean edge features onto destination nodes (sum then divide by in-degree).
+    sums = scatter_sum_to_nodes(edge_features, dst, num_nodes)           # (N, F)
+
+    # in-degree = number of incoming edges (src is unused by the function)
+    counts = compute_node_degrees(dst, dst, num_nodes)                    # (N,)
+    counts = counts.to(sums.dtype).clamp(min=1).unsqueeze(1)              # (N, 1)
+
+    return sums / counts
 
 # Step 8 - scatter_max_to_nodes (not yet solved)
 # TODO: implement
