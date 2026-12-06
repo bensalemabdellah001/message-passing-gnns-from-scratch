@@ -113,8 +113,10 @@ def symmetric_normalize_edge_weights(src, dst, num_nodes, edge_weight=None):
 
     return edge_weight * inv_sqrt[src] * inv_sqrt[dst]
 
-# Step 5 - gather_source_node_features (not yet solved)
-# TODO: implement
+# Step 5 - gather_source_node_features
+def gather_source_node_features(node_features, src):
+    # TODO: Return edge-aligned source feature rows (E, F) from node_features.
+    return node_features[src]
 
 # Step 6 - scatter_sum_to_nodes (not yet solved)
 # TODO: implement
