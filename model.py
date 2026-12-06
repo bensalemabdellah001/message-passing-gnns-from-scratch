@@ -83,8 +83,35 @@ def compute_node_degrees(src, dst, num_nodes, edge_weight=None):
     deg.index_add_(0, dst, edge_weight)
     return deg
 
-# Step 4 - symmetric_normalize_edge_weights (not yet solved)
-# TODO: implement
+# Step 4 - symmetric_normalize_edge_weights
+def symmetric_normalize_edge_weights(src, dst, num_nodes, edge_weight=None):
+    """Compute symmetrically normalized edge weights w_ij / sqrt(d_i * d_j).
+
+    Args:
+        src (LongTensor): Source node indices of shape [E].
+        dst (LongTensor): Destination node indices of shape [E].
+        num_nodes (int): Number of nodes N.
+        edge_weight (FloatTensor, optional): Per-edge weights of shape [E].
+            Defaults to all ones (float32) when None.
+
+    Returns:
+        FloatTensor: Symmetrically normalized weights of shape [E].
+    """
+    
+    if edge_weight is None:
+        edge_weight = torch.ones(dst.size(0), dtype=torch.float32, device=dst.device)
+    else:
+        edge_weight = edge_weight.to(torch.float32)
+
+    deg = compute_node_degrees(src, dst, num_nodes, edge_weight)
+
+    inv_sqrt = torch.where(
+        deg > 0,
+        deg.pow(-0.5),
+        torch.zeros_like(deg),
+    )
+
+    return edge_weight * inv_sqrt[src] * inv_sqrt[dst]
 
 # Step 5 - gather_source_node_features (not yet solved)
 # TODO: implement
